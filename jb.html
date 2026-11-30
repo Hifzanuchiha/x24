@@ -157,12 +157,33 @@
       }
       .byline {
         position: fixed;
-        bottom: 9px;
-        left: 11px;
+        bottom: 38px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100% - 22px);
         margin: 0;
-        color: var(--faint);
-        font: 11px/1.6 var(--mono);
+        background: linear-gradient(90deg, #00f5ff, #ff00e5, #a6ff00, #00f5ff);
+        background-size: 250% 100%;
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        font: 700 16px/1.5 var(--mono);
         letter-spacing: 0.06em;
+        text-align: center;
+        filter: drop-shadow(0 0 6px rgba(0, 245, 255, 0.65));
+        animation: byline-glow 5s linear infinite;
+        transition: transform 180ms ease, filter 180ms ease;
+      }
+      .byline:hover {
+        transform: translateX(-50%) scale(1.06);
+        filter: drop-shadow(0 0 10px rgba(255, 0, 229, 0.85));
+      }
+      @keyframes byline-glow {
+        to {
+          background-position: 250% 0;
+        }
       }
       .ok {
         color: var(--ok);
