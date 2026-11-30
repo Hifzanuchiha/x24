@@ -1,0 +1,244 @@
+<!doctype html>
+<html class="landing" lang="en" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Hifzuu</title>
+    <style>
+      :root {
+        --bg: #0b0d10;
+        --panel: #0e1116;
+        --sunk: #11151b;
+        --line: #1e2732;
+
+        --fg: #c8ced8;
+        --bright: #e6ebf2;
+        --dim: #7c8798;
+        --faint: #9aa4b2;
+
+        --ok: #7fd0a0;
+        --bad: #d08a7f;
+        --warn: #d8c07f;
+
+        --sans: "Segoe UI", system-ui, sans-serif;
+        --mono: Consolas, "DejaVu Sans Mono", monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font: 15px/1.45 var(--sans);
+      }
+
+      /* ---- Background image (TV / landscape friendly) ---- */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background-color: #0b0b12;
+        background-image: url("bg.jpg");
+        background-image: image-set(url("bg.jpg") 1x, url("bg-4k.jpg") 2x);
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: cover;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,.7));
+        pointer-events: none;
+      }
+      @media (orientation: portrait) {
+        body::before { background-position: 60% center; }
+      }
+
+      /* --- top bar --- */
+      #brand {
+        padding: 10px 10px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(14,17,22,.72);
+        backdrop-filter: blur(6px);
+        text-align: center;
+      }
+      #brand b {
+        color: var(--bright);
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+      }
+
+      .shell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 34px;
+        min-height: calc(100vh - 54px);
+        padding: 28px 20px 70px;
+      }
+
+      .meme {
+        width: 260px;
+        max-width: 44vw;
+        height: auto;
+        filter: drop-shadow(0 6px 20px rgba(0,0,0,.6));
+      }
+
+      .panel {
+        width: 320px;
+        max-width: 92vw;
+        padding: 22px 22px 26px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(14,17,22,.78);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 10px 40px rgba(0,0,0,.5);
+      }
+
+      .lede {
+        margin: 0 0 1.4em;
+        color: var(--faint);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+      }
+
+      .pick { margin: 0; }
+
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        cursor: pointer;
+        transition: border-color .15s ease, background .15s ease, transform .1s ease;
+      }
+      .opt:active { transform: scale(0.98); }
+      .opt:hover { border-color: #3a4f66; }
+      .opt:has(input:checked) {
+        border-color: var(--ok);
+        background: #12201a;
+      }
+
+      .opt input {
+        margin: 0;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--ok);
+        cursor: pointer;
+      }
+
+      .opt span {
+        font-size: 14.5px;
+        letter-spacing: 0.02em;
+      }
+
+      .opt-auto {
+        margin-top: 14px;
+        border-style: dashed;
+        background: none;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .opt-auto:has(input:checked) {
+        border-color: var(--warn);
+        background: rgba(216,192,127,.06);
+      }
+
+      .btn {
+        display: block;
+        width: 100%;
+        margin-top: 18px;
+        padding: 0.85em 1.4em;
+        border: 1px solid #2f4a3c;
+        border-radius: 8px;
+        background: #16231d;
+        color: var(--ok);
+        font: 700 15px/1 var(--sans);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background .15s ease, border-color .15s ease, transform .08s ease;
+      }
+      .btn:hover { border-color: var(--ok); background: #1a2b23; }
+      .btn:active { transform: scale(0.97); }
+      .btn:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+
+      .count {
+        margin: 12px 0 0;
+        min-height: 1.2em;
+        color: var(--ok);
+        font: 12px/1.2 var(--mono);
+        letter-spacing: 0.05em;
+      }
+
+      /* --- footer / contact --- */
+      .footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        padding: 10px 14px;
+        text-align: center;
+        background: rgba(8,10,13,.85);
+        backdrop-filter: blur(6px);
+        border-top: 1px solid var(--line);
+      }
+      .footer p {
+        margin: 2px 0;
+        color: var(--bright);
+        font: 12.5px/1.5 var(--mono);
+        letter-spacing: 0.03em;
+      }
+      .footer .lbl { color: var(--dim); }
+      .footer .num {
+        color: var(--ok);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="brand"><b>HIFZUU</b></div>
+    <div class="shell">
+      <img class="meme" src="meme.png" alt="" />
+      <main class="panel">
+        <p class="lede">PS4 firmware 12.00 &ndash; 14.02</p>
+        <form class="pick" id="pick">
+          <label class="opt">
+            <input type="radio" name="payload" value="hen" />
+            <span>ps4-hen</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="payload" value="goldhen" checked />
+            <span>GoldHEN</span>
+          </label>
+          <label class="opt opt-auto">
+            <input type="checkbox" id="auto" checked />
+            <span>autostart</span>
+          </label>
+          <button class="btn" type="submit">start</button>
+          <p class="count" id="count"></p>
+          <p class="count" id="cache" aria-live="polite"></p>
+        </form>
+      </main>
+    </div>
+    <div class="footer">
+      <p><span class="lbl">Hosted by</span> Sir Ubaid &middot; Hifzuu</p>
+      <p><span class="lbl">Hifzu</span> <span class="num">9889158645</span> &middot; <span class="lbl">Ubaid</span> <span class="num">+91 88816 03655</span></p>
+    </div>
+    <script src="launch.js"></script>
+  </body>
+</html>
