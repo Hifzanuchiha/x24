@@ -207,6 +207,27 @@
         letter-spacing: 0.05em;
       }
 
+      .count.is-error { color: var(--bad); }
+      .count.is-warn { color: var(--warn); }
+
+      .cache-bar-track {
+        margin-top: 6px;
+        width: 100%;
+        height: 5px;
+        background: var(--sunk);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .cache-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--ok);
+        transition: width .25s ease;
+      }
+      .cache-bar-track.is-error .cache-bar-fill { background: var(--bad); }
+      .cache-bar-track.is-warn .cache-bar-fill { background: var(--warn); }
+
       /* --- footer / contact --- */
       .footer {
         position: fixed;
@@ -261,6 +282,9 @@
           <button class="btn" type="submit">start</button>
           <p class="count" id="count"></p>
           <p class="count" id="cache" aria-live="polite"></p>
+          <div class="cache-bar-track" id="cacheBarTrack">
+            <div class="cache-bar-fill" id="cacheBarFill"></div>
+          </div>
         </form>
       </main>
     </div>
@@ -268,6 +292,62 @@
       <p><span class="lbl">Hosted by</span> Sir Ubaid &middot; Hifzuu</p>
       <p><span class="lbl">Hifzu</span> <span class="num">9889158645</span> &middot; <span class="lbl">Ubaid</span> <span class="num">+91 88816 03655</span></p>
     </div>
+    <script>
+      (function () {
+        var ac = window.applicationCache;
+        var cacheMsg = document.getElementById('cache');
+        var barTrack = document.getElementById('cacheBarTrack');
+        var barFill = document.getElementById('cacheBarFill');
+
+        function setMsg(text, pct, state) {
+          cacheMsg.textContent = text;
+          if (typeof pct === 'number') barFill.style.width = pct + '%';
+          cacheMsg.classList.remove('is-error', 'is-warn');
+          barTrack.classList.remove('is-error', 'is-warn');
+          if (state) {
+            cacheMsg.classList.add(state);
+            barTrack.classList.add(state);
+          }
+        }
+
+        if (!ac) {
+          setMsg('offline cache not supported here', 0, 'is-error');
+          return;
+        }
+
+        ac.addEventListener('checking', function () {
+          setMsg('checking cache…', 5);
+        });
+        ac.addEventListener('downloading', function () {
+          setMsg('caching offline, please wait…', 10);
+        });
+        ac.addEventListener('progress', function (e) {
+          if (e.total && e.total > 0) {
+            var pct = Math.round((e.loaded / e.total) * 100);
+            setMsg('caching… (' + e.loaded + ' / ' + e.total + ' files)', pct);
+          } else {
+            setMsg('caching offline…');
+          }
+        });
+        ac.addEventListener('cached', function () {
+          setMsg('caching done — available offline', 100);
+        });
+        ac.addEventListener('updateready', function () {
+          setMsg('update cached — reloading…', 100);
+          try { ac.swapCache(); } catch (e) {}
+          setTimeout(function () { location.reload(); }, 1000);
+        });
+        ac.addEventListener('noupdate', function () {
+          setMsg('already cached offline', 100);
+        });
+        ac.addEventListener('obsolete', function () {
+          setMsg('cache manifest obsolete', 0, 'is-warn');
+        });
+        ac.addEventListener('error', function () {
+          setMsg('caching failed — check manifest', 0, 'is-error');
+        });
+      })();
+    </script>
     <script src="launch.js"></script>
   </body>
 </html>
